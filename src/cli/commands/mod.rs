@@ -35,7 +35,7 @@ pub fn new() -> Command {
     Command::new("policyd-rate-limit")
         .about("Postfix policy daemon for rate limiting")
         .version(env!("CARGO_PKG_VERSION"))
-        .long_version(built_info::GIT_COMMIT_HASH)
+        .long_version(env!("POLICYD_RATE_LIMIT_LONG_VERSION"))
         .color(ColorChoice::Auto)
         .styles(styles)
         .arg(
@@ -94,6 +94,25 @@ mod tests {
     use anyhow::Result;
 
     use super::*;
+
+    #[test]
+    fn test_version_flags() -> Result<()> {
+        for (flag, expected) in [
+            ("-V", env!("CARGO_PKG_VERSION")),
+            ("--version", env!("POLICYD_RATE_LIMIT_LONG_VERSION")),
+        ] {
+            let output = new()
+                .try_get_matches_from(["policyd-rate-limit", flag])
+                .err()
+                .ok_or_else(|| anyhow::anyhow!("{flag} should exit after printing"))?;
+            assert_eq!(output.kind(), clap::error::ErrorKind::DisplayVersion);
+            assert_eq!(
+                output.to_string(),
+                format!("policyd-rate-limit {expected}\n")
+            );
+        }
+        Ok(())
+    }
 
     #[test]
     fn test_defaults() {
