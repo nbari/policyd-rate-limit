@@ -75,6 +75,17 @@ assets = [
 depends = ""
 maintainer-scripts = "contrib/debian"
 
+[package.metadata.generate-rpm]
+assets = [
+  { source = "target/release/policyd-rate-limit", dest = "/usr/local/bin/policyd-rate-limit", mode = "755" },
+  { source = "contrib/systemd/policyd-rate-limit.service", dest = "/etc/systemd/system/policyd-rate-limit.service", mode = "644" },
+  { source = "contrib/systemd/policyd-rate-limit.env", dest = "/etc/policyd-rate-limit.env", mode = "640", config = "noreplace" },
+]
+post_install_script = "systemctl daemon-reload >/dev/null 2>&1 || :"
+# $1 is 0 on erase and 1 on upgrade: stop the service only when it is removed.
+pre_uninstall_script = "if [ \"$1\" -eq 0 ]; then systemctl stop policyd-rate-limit.service >/dev/null 2>&1 || :; fi"
+post_uninstall_script = "systemctl daemon-reload >/dev/null 2>&1 || :"
+
 [build-dependencies]
 built = { version = "0.9.0", features = ["git2"] }
 

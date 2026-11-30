@@ -110,8 +110,8 @@ jobs:
           target: ${{ matrix.target }}
           toolchain: ${{ needs.guard.outputs.rust }}
 
-      # Strips the binary too, so the archive holds the same binary as the package.
-      - name: Package DEB
+      # Strips the binary too, so the archive holds the same binary as the packages.
+      - name: Package RPM and DEB
         uses: ./.github/actions/linux-packages
         with:
           target: ${{ matrix.target }}
@@ -225,6 +225,8 @@ jobs:
               echo "${PACKAGE}-${VERSION}.crate"
               echo "${PACKAGE}_${VERSION}-1_amd64.deb"
               echo "${PACKAGE}_${VERSION}-1_arm64.deb"
+              echo "${PACKAGE}-${VERSION}-1.x86_64.rpm"
+              echo "${PACKAGE}-${VERSION}-1.aarch64.rpm"
             } | sort
           )"
           actual="$(find dist -mindepth 1 -maxdepth 1 -printf '%f\n' | sort)"

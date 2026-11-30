@@ -15,7 +15,7 @@ jobs:
   test:
     uses: ./.github/workflows/test.yml
 
-  # The same build and packaging the release runs, so a broken DEB definition or a
+  # The same build and packaging the release runs, so a broken RPM/DEB definition or a
   # target that no longer links fails CI on develop instead of the release.
   build:
     name: Build (${{ matrix.target }})
@@ -41,7 +41,7 @@ jobs:
         with:
           target: ${{ matrix.target }}
 
-      - name: Package DEB
+      - name: Package RPM and DEB
         uses: ./.github/actions/linux-packages
         with:
           target: ${{ matrix.target }}

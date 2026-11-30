@@ -106,7 +106,7 @@ CREATE TABLE IF NOT EXISTS ratelimit (
 # OpenTelemetry
 
 OTLP trace export is optional and off by default: the release binaries, the
-`.deb` packages and `cargo install policyd-rate-limit` are built without it.
+`.rpm` and `.deb` packages and `cargo install policyd-rate-limit` are built without it.
 To include it, build with the `telemetry` feature:
 
 ```sh
@@ -130,7 +130,7 @@ Add the path of the policy-rate-limit socket to `smtpd_sender_restrictions` for 
 Releases are cut from a tested `develop` commit: `just bump` prepares the
 version on `sandbox`, the same commit is fast-forwarded to `develop` once CI OK
 passes, and `just release` publishes the GitHub release (static Linux archives,
-`.deb` packages, `SHA256SUMS`, build provenance) and the crate, then
+`.rpm` and `.deb` packages for x86_64 and aarch64, `SHA256SUMS`, build provenance) and the crate, then
 fast-forwards `main`. See [RELEASING.md](RELEASING.md) for the full flow,
 recovery steps, and how to verify a download.
 

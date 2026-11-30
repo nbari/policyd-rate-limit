@@ -4,7 +4,7 @@ Changelog
 ## 1.2.0
 - telemetry (OpenTelemetry) is now optional, build with `--features telemetry`
 - `--version` shows the commit and date
-- release static Linux binaries and .deb packages
+- release static Linux binaries, .rpm and .deb packages (x86_64 and aarch64)
 - update dependencies (sqlx 0.9, OpenTelemetry 0.33)
 - add security policy
 

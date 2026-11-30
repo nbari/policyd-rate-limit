@@ -65,8 +65,8 @@ flowchart TD
 
 The [Release workflow](.github/workflows/release.yml) builds static Linux
 binaries (`x86_64` and `aarch64`, musl) with the default features, so without
-the optional `telemetry` feature, packages each as a `.tar.gz` archive
-and a `.deb`, and packages the crate, all with one resolved Rust version. It
+the optional `telemetry` feature, packages each as a `.tar.gz` archive,
+an `.rpm` and a `.deb`, and packages the crate, all with one resolved Rust version. It
 checks the file set, writes `SHA256SUMS`, and attests the build. Before
 publishing the draft it checks the uploaded asset digests, the latest stable
 tag, and the crates.io checksum if the version already exists there. It
