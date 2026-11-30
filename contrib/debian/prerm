@@ -3,6 +3,6 @@ set -e
 
 # Stop the service on remove/upgrade (ignore failures if not running)
 if command -v systemctl >/dev/null 2>&1; then
-    systemctl stop policy-rate-limit.service || true
+    systemctl stop policyd-rate-limit.service || true
 fi
 exit 0
