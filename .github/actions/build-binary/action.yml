@@ -69,7 +69,7 @@ runs:
         VERSION: ${{ steps.info.outputs.version }}
       run: |
         set -euo pipefail
-        # -V prints the version; --version prints the long version (the git commit).
+        # -V prints the version alone; --version adds the commit and its date.
         out="$("target/${TARGET}/release/${NAME}" -V)"
         echo "${out}"
         if [[ "${out}" != *"${VERSION}"* ]]; then
