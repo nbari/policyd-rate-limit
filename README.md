@@ -1,7 +1,7 @@
 # policyd-rate-limit
 
 [![crates.io](https://img.shields.io/crates/v/policyd-rate-limit.svg)](https://crates.io/crates/policyd-rate-limit)
-[![Test](https://github.com/nbari/policyd-rate-limit/actions/workflows/test.yml/badge.svg)](https://github.com/nbari/policyd-rate-limit/actions/workflows/test.yml)
+[![Test & Build](https://github.com/nbari/policyd-rate-limit/actions/workflows/build.yml/badge.svg)](https://github.com/nbari/policyd-rate-limit/actions/workflows/build.yml)
 
 Postfix rate limiter SMTP policy daemon
 
@@ -110,3 +110,16 @@ Add the path of the policy-rate-limit socket to `smtpd_sender_restrictions` for 
     smtpd_sender_restrictions: check_policy_service { unix:/tmp/policy-rate-limit.sock, default_action=DUNNO }
 
 > check the perms of the socket
+
+# Releasing
+
+Releases are cut from a tested `develop` commit: `just bump` prepares the
+version on `sandbox`, the same commit is fast-forwarded to `develop` once CI OK
+passes, and `just release` publishes the GitHub release (static Linux archives,
+`.deb` packages, `SHA256SUMS`, build provenance) and the crate, then
+fast-forwards `main`. See [RELEASING.md](RELEASING.md) for the full flow,
+recovery steps, and how to verify a download.
+
+# Security
+
+See [SECURITY.md](.github/SECURITY.md) to report a vulnerability.

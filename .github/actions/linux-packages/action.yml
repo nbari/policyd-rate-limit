@@ -1,0 +1,80 @@
+name: Linux packages
+description: >-
+  Build the DEB of an already built release binary. The packager is pinned so a package
+  made later is made the same way; update it deliberately.
+inputs:
+  target:
+    description: Rust target the binary was built for.
+    required: true
+  package:
+    description: Package (binary) name.
+    required: true
+  out:
+    description: Directory that receives the .deb file.
+    required: false
+    default: dist
+runs:
+  using: composite
+  steps:
+    # Compiling the tool dominates the job, so the installed binary is cached; the key
+    # holds the pinned version, so bumping it below installs it afresh, and the compiler
+    # version, so a binary built by another compiler is never restored.
+    - id: rustc
+      shell: bash
+      run: echo "version=$(rustc --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+    - id: tools
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ~/.cargo/bin/cargo-deb
+        key: linux-packages-${{ runner.os }}-${{ runner.arch }}-rustc-${{ steps.rustc.outputs.version }}-deb-3.8.0
+
+    - if: steps.tools.outputs.cache-hit != 'true'
+      shell: bash
+      run: cargo install cargo-deb --version 3.8.0 --locked
+
+    - shell: bash
+      env:
+        TARGET: ${{ inputs.target }}
+        PACKAGE: ${{ inputs.package }}
+        OUT: ${{ inputs.out }}
+      run: |
+        set -euo pipefail
+        strip -s "target/${TARGET}/release/${PACKAGE}" || true
+        # The packager reads the binary from target/release.
+        mkdir -p target/release "${OUT}"
+        ln -sf "../${TARGET}/release/${PACKAGE}" "target/release/${PACKAGE}"
+        cargo deb --no-build
+        cp target/debian/*.deb "${OUT}/"
+        ls -al "${OUT}"
+
+    - id: info
+      uses: ./.github/actions/crate-info
+
+    # The package must exist, carry this version and be well-formed.
+    - name: Check the package
+      shell: bash
+      env:
+        OUT: ${{ inputs.out }}
+        PACKAGE: ${{ inputs.package }}
+        VERSION: ${{ steps.info.outputs.version }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        debs=("${OUT}"/*.deb)
+        [[ ${#debs[@]} -eq 1 ]] || { echo "::error::Expected exactly one .deb in ${OUT}."; exit 1; }
+        deb_version="$(dpkg-deb --field "${debs[0]}" Version)"
+        if [[ "${deb_version}" != "${VERSION}"* ]]; then
+          echo "::error::The .deb has version ${deb_version}, expected ${VERSION}."
+          exit 1
+        fi
+        contents="$(dpkg-deb --contents "${debs[0]}")"
+        for path in "/usr/local/bin/${PACKAGE}" "/etc/systemd/system/${PACKAGE}.service"; do
+          grep -qF ".${path}" <<<"${contents}" || { echo "::error::The .deb does not install ${path}."; exit 1; }
+        done
+        # The runner is native for the target, so the package must carry its architecture.
+        deb_arch="$(dpkg-deb --field "${debs[0]}" Architecture)"
+        if [[ "${deb_arch}" != "$(dpkg --print-architecture)" ]]; then
+          echo "::error::The .deb is for ${deb_arch}, this runner is $(dpkg --print-architecture)."
+          exit 1
+        fi

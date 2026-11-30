@@ -3,25 +3,25 @@ name: Test
 
 on:
   workflow_call:
-    inputs:
-      branch:
-        required: true
-        type: string
-        default: develop
-  push:
-    branches:
-      - '*'
-  pull_request:
-    branches:
-      - '*'
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUST_BACKTRACE: 1
 
 jobs:
   format:
     name: Format
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust-toolchain
+        with:
+          components: rustfmt
 
       - name: Format
         run: cargo fmt --all -- --check
@@ -30,21 +30,27 @@ jobs:
     name: Clippy
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust-toolchain
+        with:
+          components: clippy
 
       - name: Clippy
-        run: cargo clippy --all-targets --all-features
+        run: cargo clippy --all-targets --all-features --locked
 
   check:
     name: Check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust-toolchain
 
       - name: Check
-        run: cargo check
+        run: cargo check --all-targets --locked
 
   test:
     name: Test
@@ -52,22 +58,26 @@ jobs:
       matrix:
         os:
           - ubuntu-latest
-          - macOS-latest
-        rust:
-          - stable
+          - macos-latest
     runs-on: ${{ matrix.os }}
     needs:
       - format
       - lint
       - check
     steps:
-      - uses: actions/checkout@v6
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust-toolchain
 
-      - name: test (linux with containers + sockets)
+      # The database tests start PostgreSQL and MariaDB containers through Docker.
+      - name: Test (Linux, with containers and sockets)
         if: runner.os == 'Linux'
-        run: RUN_DOCKER_TESTS=1 RUN_SOCKET_TESTS=1 cargo test
+        env:
+          RUN_DOCKER_TESTS: 1
+          RUN_SOCKET_TESTS: 1
+        run: cargo test --all-features --locked
 
-      - name: test (non-linux)
+      - name: Test
         if: runner.os != 'Linux'
-        run: cargo test
+        run: cargo test --all-features --locked

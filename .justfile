@@ -1,7 +1,9 @@
 default: test
   @just --list
 
-# Test suite
+import '.justfiles/release.just'
+
+# Test suite (check-only; the database tests need a Docker or Podman socket)
 test: clippy fmt
   RUN_DOCKER_TESTS=1 cargo test --all-features
 
@@ -18,3 +20,11 @@ coverage:
 
 deb:
   cargo deb
+
+# Get current version
+version:
+  @cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version'
+
+# Release the tested develop commit and fast-forward main
+release:
+  @bash .github/scripts/release-develop.sh
