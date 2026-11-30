@@ -13,6 +13,16 @@ license = "BSD-3-Clause"
 edition = "2024"
 build = "build.rs"
 
+[features]
+default = []
+# OTLP trace export; release binaries and the published crate are built without it.
+telemetry = [
+    "dep:opentelemetry",
+    "dep:opentelemetry-otlp",
+    "dep:opentelemetry_sdk",
+    "dep:tracing-opentelemetry",
+]
+
 [lints.rust]
 warnings = "deny"
 
@@ -46,15 +56,15 @@ large_stack_arrays = "deny"
 anyhow = "1"
 clap = { version = "4", features = ["env"] }
 futures = "0.3"
-opentelemetry = "0.33.1"
-opentelemetry-otlp = { version = "0.33.1", features = ["grpc-tonic"] }
-opentelemetry_sdk = { version = "0.33.1", features = ["rt-tokio"] }
+opentelemetry = { version = "0.33.1", optional = true }
+opentelemetry-otlp = { version = "0.33.1", features = ["grpc-tonic"], optional = true }
+opentelemetry_sdk = { version = "0.33.1", features = ["rt-tokio"], optional = true }
 secrecy = "0.10.3"
 sqlx = { version = "0.9", features = ["any", "mysql", "postgres", "runtime-tokio", "sqlite", "tls-rustls"] }
 tokio = { version = "1.54", features = ["full"] }
 tokio-util = { version = "0.7", features = ["codec"] }
 tracing = "0.1.44"
-tracing-opentelemetry = "0.34.0"
+tracing-opentelemetry = { version = "0.34.0", optional = true }
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
 [package.metadata.deb]

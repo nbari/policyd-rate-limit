@@ -64,7 +64,8 @@ flowchart TD
 ### What `just release` does
 
 The [Release workflow](.github/workflows/release.yml) builds static Linux
-binaries (`x86_64` and `aarch64`, musl), packages each as a `.tar.gz` archive
+binaries (`x86_64` and `aarch64`, musl) with the default features, so without
+the optional `telemetry` feature, packages each as a `.tar.gz` archive
 and a `.deb`, and packages the crate, all with one resolved Rust version. It
 checks the file set, writes `SHA256SUMS`, and attests the build. Before
 publishing the draft it checks the uploaded asset digests, the latest stable

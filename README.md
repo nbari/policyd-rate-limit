@@ -103,6 +103,20 @@ CREATE TABLE IF NOT EXISTS ratelimit (
 );
 ```
 
+# OpenTelemetry
+
+OTLP trace export is optional and off by default: the release binaries, the
+`.deb` packages and `cargo install policyd-rate-limit` are built without it.
+To include it, build with the `telemetry` feature:
+
+```sh
+cargo install policyd-rate-limit --features telemetry
+```
+
+A telemetry build exports traces over gRPC; configure the exporter with the
+standard `OTEL_EXPORTER_OTLP_*` environment variables (for example
+`OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317`).
+
 # Postfix configuration
 
 Add the path of the policy-rate-limit socket to `smtpd_sender_restrictions` for example:

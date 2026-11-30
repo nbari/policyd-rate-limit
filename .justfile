@@ -9,6 +9,7 @@ test: clippy fmt
 
 # Linting
 clippy:
+  cargo clippy --all-targets
   cargo clippy --all-targets --all-features
 
 # Formatting check
