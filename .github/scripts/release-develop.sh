@@ -31,6 +31,12 @@ run="$(gh api --hostname github.com -X POST "repos/$repo/actions/workflows/relea
 id="$(jq -er '.workflow_run_id | select(type == "number")' <<<"$run")" ||
     { echo "The dispatch returned no run ID. Inspect Actions for $sha before retrying." >&2; exit 1; }
 echo "Release run for $sha: https://github.com/$repo/actions/runs/$id"
+# The dispatch returns the run ID before the run can be read, and gh run watch
+# fails on that 404; wait up to a minute for the run to appear.
+for _ in {1..30}; do
+    gh api --hostname github.com "repos/$repo/actions/runs/$id" --silent 2>/dev/null && break
+    sleep 2
+done
 gh run watch "$id" --repo "github.com/$repo" --exit-status
 bash .github/scripts/ci-ok-status.sh "$repo" "$sha"
 git push origin "$sha:refs/heads/main"
