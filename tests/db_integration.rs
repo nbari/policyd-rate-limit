@@ -272,7 +272,7 @@ async fn exercise_queries(queries: &Queries) -> Result<()> {
     Ok(())
 }
 
-async fn run_db_test(dsn: &str, schema: &str, max_connections: u32) -> Result<()> {
+async fn run_db_test(dsn: &str, schema: &'static str, max_connections: u32) -> Result<()> {
     sqlx::any::install_default_drivers();
 
     let pool = connect_with_retry(dsn, max_connections).await?;

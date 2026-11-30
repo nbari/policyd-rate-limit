@@ -50,7 +50,7 @@ pub async fn handle(action: Action) -> Result<()> {
                 "{} - {}, listening on UNIX socket at {}...",
                 env!("CARGO_PKG_NAME"),
                 env!("CARGO_PKG_VERSION"),
-                &socket.display()
+                socket.display()
             );
 
             // Install default drivers for sqlx::any

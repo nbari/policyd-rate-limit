@@ -164,8 +164,7 @@ mod tests {
 
         let limits: Vec<u32> = m
             .get_many("limit")
-            .map(|values| values.copied().collect())
-            .unwrap_or_default();
+            .map_or_else(Vec::new, |values| values.copied().collect());
         assert_eq!(limits, vec![20]);
 
         Ok(())
@@ -189,8 +188,7 @@ mod tests {
 
         let rates: Vec<u32> = m
             .get_many("rate")
-            .map(|values| values.copied().collect())
-            .unwrap_or_default();
+            .map_or_else(Vec::new, |values| values.copied().collect());
         assert_eq!(rates, vec![3600]);
 
         Ok(())

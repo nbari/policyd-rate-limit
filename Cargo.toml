@@ -46,15 +46,15 @@ large_stack_arrays = "deny"
 anyhow = "1"
 clap = { version = "4", features = ["env"] }
 futures = "0.3"
-opentelemetry = "0.31.0"
-opentelemetry-otlp = { version = "0.31.0", features = ["grpc-tonic"] }
-opentelemetry_sdk = { version = "0.31.0", features = ["rt-tokio"] }
+opentelemetry = "0.33.1"
+opentelemetry-otlp = { version = "0.33.1", features = ["grpc-tonic"] }
+opentelemetry_sdk = { version = "0.33.1", features = ["rt-tokio"] }
 secrecy = "0.10.3"
-sqlx = { version = "0.8", features = ["any", "mysql", "postgres", "runtime-tokio", "sqlite", "tls-rustls"] }
-tokio = { version = "1.49", features = ["full"] }
+sqlx = { version = "0.9", features = ["any", "mysql", "postgres", "runtime-tokio", "sqlite", "tls-rustls"] }
+tokio = { version = "1.54", features = ["full"] }
 tokio-util = { version = "0.7", features = ["codec"] }
 tracing = "0.1.44"
-tracing-opentelemetry = "0.32.1"
+tracing-opentelemetry = "0.34.0"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 
 [package.metadata.deb]
@@ -67,7 +67,7 @@ depends = ""
 maintainer-scripts = "contrib/debian"
 
 [build-dependencies]
-built = { version = "0.8.0", features = ["git2"] }
+built = { version = "0.9.0", features = ["git2"] }
 
 [profile.release]
 lto = "fat"
@@ -75,4 +75,4 @@ codegen-units = 1
 strip = "symbols"
 
 [dev-dependencies]
-testcontainers = "0.26"
+testcontainers = "0.28"
