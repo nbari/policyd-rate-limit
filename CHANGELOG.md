@@ -1,7 +1,7 @@
 Changelog
 =========
 
-## Unreleased
+## [1.2.1] - 2026-12-07
 
 - Publish GitHub release notes from the matching entry in this changelog.
 
