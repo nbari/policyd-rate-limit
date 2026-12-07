@@ -16,24 +16,23 @@ GitHub.com repository. `just test` runs the database integration tests in
 containers, so a Docker or Podman socket must be available (for rootless Podman,
 `systemctl --user enable --now podman.socket`).
 
-1. Make the bump the last commit on `sandbox` when preparing a new version.
+1. Commit the release notes under `## Unreleased` as the first section in
+   `CHANGELOG.md` on `sandbox`. From the clean branch, choose a bump.
 
    ```sh
    git switch sandbox
-   just bump                 # patch
-   # just bump-minor         # minor
-   # just bump-major         # major
-   candidate=$(git rev-parse HEAD)
-   git push origin "$candidate:refs/heads/sandbox"
+   # Substitute bump-minor or bump-major for a minor or major release.
+   just bump && candidate=$(git rev-parse HEAD) && git push origin "$candidate:refs/heads/sandbox"
    ```
 
    The bump first runs `just test` (Clippy, formatting checks, and the unit and
-   integration tests) to verify the starting checkout. `cargo set-version`
-   advances the release version, which the recipe checks against the existing
-   tags. `cargo update` then resolves dependencies within the manifest's
-   constraints and refreshes `Cargo.lock`. A second `just test` checks the
-   updated candidate before the recipe commits the version files in one signed
-   local commit. CI tests that same dependency snapshot.
+   integration tests). In a temporary worktree it bumps the version, checks
+   it against the latest stable tag, and runs `cargo update`. The
+   [changelog helper](.github/scripts/changelog.sh) renames `## Unreleased` to
+   `## [X.Y.Z] - YYYY-MM-DD` using the UTC date. If there are no pending notes,
+   it adds a dependency update entry. After a second `just test` passes, the
+   recipe signs a commit containing `Cargo.toml`, `Cargo.lock`, and
+   `CHANGELOG.md`, then fast-forwards `sandbox` to that commit.
 
 2. Wait for Test & Build's **CI OK** on that `sandbox` SHA. Fast-forward
    `develop` to it.
@@ -54,7 +53,7 @@ containers, so a Docker or Podman socket must be available (for rootless Podman,
 
 ```mermaid
 flowchart TD
-    S["Prepare the candidate on sandbox<br/>Check, bump, update dependencies, and check again<br/>Push the signed commit and wait for CI OK"]
+    S["Prepare the candidate on sandbox<br/>Test, bump, date the changelog, and test again<br/>Push the signed commit and wait for CI OK"]
     D["Qualify the same SHA on develop<br/>Fast-forward develop and wait for CI OK"]
     R["Publish with just release<br/>Build and verify the draft<br/>Publish the release, creating the tag at that SHA<br/>Publish or verify the crate"]
     M["Promote the released SHA to main<br/>Recheck develop CI and fast-forward main"]
@@ -67,7 +66,10 @@ The [Release workflow](.github/workflows/release.yml) builds static Linux
 binaries (`x86_64` and `aarch64`, musl) with the default features, so without
 the optional `telemetry` feature, packages each as a `.tar.gz` archive,
 an `.rpm` and a `.deb`, and packages the crate, all with one resolved Rust version. It
-checks the file set, writes `SHA256SUMS`, and attests the build. Before
+checks the file set, writes `SHA256SUMS`, and attests the build. It takes the
+release notes from the matching version in `CHANGELOG.md`. To preview those
+notes after the bump, run `bash .github/scripts/changelog.sh notes "$(just version)"`.
+A missing, empty, or duplicate entry stops publication. Before
 publishing the draft it checks the uploaded asset digests, the latest stable
 tag, and the crates.io checksum if the version already exists there. It
 verifies the public tag and downloaded files, then publishes or verifies the

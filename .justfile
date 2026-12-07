@@ -3,6 +3,11 @@ default: test
 
 import '.justfiles/release.just'
 
+export RELEASE_BUMP_FILES := "CHANGELOG.md"
+
+_release-bump-metadata version:
+  @bash .github/scripts/changelog.sh release {{quote(version)}}
+
 # Test suite (check-only; the database tests need a Docker or Podman socket)
 test: clippy fmt
   RUN_DOCKER_TESTS=1 cargo test --all-features

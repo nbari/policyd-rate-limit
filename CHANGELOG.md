@@ -1,6 +1,10 @@
 Changelog
 =========
 
+## Unreleased
+
+- Publish GitHub release notes from the matching entry in this changelog.
+
 ## 1.2.0
 - telemetry (OpenTelemetry) is now optional, build with `--features telemetry`
 - `--version` shows the commit and date
